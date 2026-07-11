@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Światło — czat bez granic</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2230%22 fill=%22%23ffb454%22/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<!-- ============ EKRAN LOGOWANIA / REJESTRACJI ============ -->
+<section id="auth-screen" class="auth-screen">
+  <div class="beacon-field" aria-hidden="true">
+    <svg viewBox="0 0 800 500" class="beacon-svg">
+      <path class="arc" d="M 90 380 Q 400 40 710 340" />
+      <circle class="dot dot-a" cx="90" cy="380" r="5" />
+      <circle class="dot dot-b" cx="710" cy="340" r="5" />
+    </svg>
+  </div>
+
+  <div class="auth-card">
+    <div class="brand">
+      <span class="brand-beacon" aria-hidden="true"></span>
+      <span class="brand-name">Światło</span>
+    </div>
+    <p class="brand-tagline">Jedna rozmowa. Dwa końce świata.</p>
+
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" data-tab="login" role="tab" aria-selected="true">Zaloguj się</button>
+      <button class="auth-tab" data-tab="register" role="tab" aria-selected="false">Załóż konto</button>
+    </div>
+
+    <form id="login-form" class="auth-form">
+      <label class="field">
+        <span>Nazwa użytkownika</span>
+        <input type="text" name="username" autocomplete="username" required maxlength="20" />
+      </label>
+      <label class="field">
+        <span>Hasło</span>
+        <input type="password" name="password" autocomplete="current-password" required minlength="6" />
+      </label>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <button type="submit" class="btn-primary">Wejdź do rozmowy</button>
+    </form>
+
+    <form id="register-form" class="auth-form hidden">
+      <label class="field">
+        <span>Nazwa użytkownika</span>
+        <input type="text" name="username" autocomplete="username" required maxlength="20" pattern="[a-zA-Z0-9_.\-]{3,20}" title="3-20 znakow: litery, cyfry, . _ -" />
+      </label>
+      <label class="field">
+        <span>Hasło</span>
+        <input type="password" name="password" autocomplete="new-password" required minlength="6" />
+      </label>
+      <label class="field">
+        <span>Powtórz hasło</span>
+        <input type="password" name="password2" autocomplete="new-password" required minlength="6" />
+      </label>
+      <p class="form-error" id="register-error" role="alert"></p>
+      <button type="submit" class="btn-primary">Utwórz konto</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ GŁÓWNY EKRAN APLIKACJI ============ -->
+<section id="app-screen" class="app-screen hidden">
+
+  <!-- Pasek boczny: lista rozmów -->
+  <aside id="sidebar" class="sidebar">
+    <header class="sidebar-header">
+      <div class="brand small">
+        <span class="brand-beacon" aria-hidden="true"></span>
+        <span class="brand-name">Światło</span>
+      </div>
+      <div class="me">
+        <span class="avatar" id="me-avatar"></span>
+        <span class="me-name" id="me-username"></span>
+        <button id="logout-btn" class="icon-btn" title="Wyloguj się" aria-label="Wyloguj się">⏻</button>
+      </div>
+    </header>
+
+    <button id="new-chat-btn" class="btn-new-chat">
+      <span class="plus">+</span> Nowa rozmowa
+    </button>
+
+    <div id="chat-list" class="chat-list"></div>
+    <p id="chat-list-empty" class="empty-hint hidden">
+      Brak rozmów. Kliknij <b>„Nowa rozmowa”</b> i dodaj kogoś po nazwie użytkownika —
+      albo poczekaj, aż ktoś doda Ciebie.
+    </p>
+  </aside>
+
+  <!-- Panel rozmowy -->
+  <main id="chat-panel" class="chat-panel">
+    <div id="empty-panel" class="empty-panel">
+      <span class="brand-beacon big" aria-hidden="true"></span>
+      <p>Wybierz rozmowę z listy albo zacznij nową.</p>
+    </div>
+
+    <div id="active-chat" class="active-chat hidden">
+      <header class="chat-header">
+        <button id="back-btn" class="icon-btn back-btn" aria-label="Wróć do listy">←</button>
+        <div class="chat-header-info">
+          <span class="chat-title" id="chat-title"></span>
+          <span class="chat-subtitle" id="chat-subtitle"></span>
+        </div>
+        <button id="chat-members-btn" class="icon-btn" title="Uczestnicy" aria-label="Uczestnicy">☰</button>
+      </header>
+
+      <div id="messages" class="messages"></div>
+      <p id="typing-indicator" class="typing-indicator hidden"></p>
+
+      <form id="message-form" class="message-form">
+        <input type="file" id="file-input" accept="image/*,video/*" hidden />
+        <button type="button" id="attach-btn" class="icon-btn" title="Dodaj zdjęcie lub film" aria-label="Dodaj zdjęcie lub film">📎</button>
+        <input type="text" id="message-input" placeholder="Napisz wiadomość…" autocomplete="off" maxlength="4000" />
+        <button type="submit" class="icon-btn send-btn" title="Wyślij" aria-label="Wyślij">➤</button>
+      </form>
+      <div id="upload-progress" class="upload-progress hidden"></div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ MODAL: NOWA ROZMOWA ============ -->
+<div id="new-chat-modal" class="modal-overlay hidden">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header class="modal-header">
+      <h2 id="modal-title">Nowa rozmowa</h2>
+      <button id="modal-close" class="icon-btn" aria-label="Zamknij">✕</button>
+    </header>
+
+    <label class="field">
+      <span>Dodaj osoby po nazwie użytkownika</span>
+      <input type="text" id="user-search-input" placeholder="np. anna_k" autocomplete="off" />
+    </label>
+    <div id="user-search-results" class="search-results"></div>
+    <div id="selected-users" class="chip-row"></div>
+
+    <label class="field hidden" id="group-name-field">
+      <span>Nazwa grupy (opcjonalnie)</span>
+      <input type="text" id="group-name-input" maxlength="60" placeholder="np. Ekipa z podróży" />
+    </label>
+
+    <p class="form-error" id="modal-error" role="alert"></p>
+    <button id="create-chat-btn" class="btn-primary" disabled>Rozpocznij rozmowę</button>
+  </div>
+</div>
+
+<!-- ============ LIGHTBOX: PODGLĄD ZDJĘCIA / FILMU ============ -->
+<div id="lightbox" class="lightbox hidden">
+  <button id="lightbox-close" class="icon-btn lightbox-close" aria-label="Zamknij podgląd">✕</button>
+  <div id="lightbox-content" class="lightbox-content"></div>
+</div>
+
+<div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

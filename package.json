@@ -1,0 +1,22 @@
+{
+  "name": "swiatlo-chat",
+  "version": "1.0.0",
+  "description": "Prywatny czat internetowy z kontami, grupami i przesylaniem zdjec/filmow - Node.js, Express, Socket.IO, SQLite.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.2.0",
+    "socket.io": "^4.7.5",
+    "uuid": "^9.0.1"
+  }
+}
